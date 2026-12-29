@@ -3,6 +3,7 @@ package ru.thehunter;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayerEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnReason;
@@ -56,6 +57,17 @@ public class TheHunterMod implements ModInitializer {
                 }))
             ));
         ServerTickEvents.END_SERVER_TICK.register(TheHunterMod::tick);
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            int previous = STAGES.getOrDefault(oldPlayer.getUuid(), -1);
+            if (previous == 3 || previous == 5) {
+                STAGES.put(newPlayer.getUuid(), 4);
+                ServerWorld world = (ServerWorld) newPlayer.getWorld();
+                buildCellar(world, newPlayer.getBlockPos());
+                newPlayer.sendMessage(Text.literal("§4Ты очнулся в подвале Охотника..."), false);
+                newPlayer.sendMessage(Text.literal("§eНайди выход. Затем подготовься к последней встрече."), false);
+                objective(newPlayer, 4);
+            }
+        });
     }
 
     private static void objective(ServerPlayerEntity p,int s) {
@@ -105,6 +117,29 @@ public class TheHunterMod implements ModInitializer {
             if(p.age%100==0) objective(p,STAGES.getOrDefault(p.getUuid(),-1));
         }
     }
+    private static void buildCellar(ServerWorld world, BlockPos center) {
+        // Compact cell and escape corridor created around the respawn point.
+        for (int x=-4; x<=4; x++) for (int z=-4; z<=4; z++) {
+            for (int y=-1; y<=4; y++) {
+                BlockPos pos=center.add(x,y,z);
+                boolean edge=Math.abs(x)==4 || Math.abs(z)==4 || y==-1 || y==4;
+                if (edge) {
+                    boolean barredExit = x==4 && z==0 && (y==1 || y==2);
+                    world.setBlockState(pos, barredExit ? Blocks.IRON_BARS.getDefaultState() : Blocks.DEEPSLATE_BRICKS.getDefaultState());
+                } else {
+                    world.setBlockState(pos, Blocks.AIR.getDefaultState());
+                }
+            }
+        }
+        for (int x=5; x<=9; x++) for (int y=0; y<=2; y++) for (int z=-1; z<=1; z++) {
+            BlockPos pos=center.add(x,y,z);
+            boolean shell=(y==0 || y==2 || Math.abs(z)==1);
+            world.setBlockState(pos, shell ? Blocks.DEEPSLATE_BRICKS.getDefaultState() : Blocks.AIR.getDefaultState());
+        }
+        world.setBlockState(center.add(4,1,0), Blocks.AIR.getDefaultState());
+        world.setBlockState(center.add(4,2,0), Blocks.AIR.getDefaultState());
+    }
+
     private static ZombieEntity spawn(ServerWorld w,ServerPlayerEntity p,boolean boss) {
         ZombieEntity z=net.minecraft.entity.EntityType.ZOMBIE.create(w,SpawnReason.EVENT); if(z==null)return null;
         z.refreshPositionAndAngles(p.getBlockPos().offset(p.getHorizontalFacing().getOpposite(),boss?7:12),0,0);
