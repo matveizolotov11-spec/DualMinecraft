@@ -32,7 +32,7 @@ public class TheHunterMod implements ModInitializer {
         "Собери 16 блоков древесины.",
         "Незнакомец исчез. Доживи до ночи.",
         "ОХОТНИК ВЫШЕЛ НА ОХОТУ! Переживи ночь или убей его.",
-        "Подготовься: собери 3 железных слитка и 1 алмаз.",
+        "Ты в подвале! Пробейся через железные прутья, выберись наружу и собери 3 железных слитка и 1 алмаз.",
         "ФИНАЛЬНАЯ БИТВА! Убей Охотника.",
         "КОНЕЦ. Ты прошёл THE HUNTER: Последняя ночь."
     };
@@ -136,8 +136,6 @@ public class TheHunterMod implements ModInitializer {
             boolean shell=(y==0 || y==2 || Math.abs(z)==1);
             world.setBlockState(pos, shell ? Blocks.DEEPSLATE_BRICKS.getDefaultState() : Blocks.AIR.getDefaultState());
         }
-        world.setBlockState(center.add(4,1,0), Blocks.AIR.getDefaultState());
-        world.setBlockState(center.add(4,2,0), Blocks.AIR.getDefaultState());
     }
 
     private static ZombieEntity spawn(ServerWorld w,ServerPlayerEntity p,boolean boss) {
