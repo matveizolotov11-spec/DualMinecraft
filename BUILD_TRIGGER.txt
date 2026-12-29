@@ -1,0 +1,1 @@
+Trigger a fresh GitHub Actions build after updating the Gradle version.
