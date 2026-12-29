@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "the_hunter",
+  "version": "${version}",
+  "name": "THE HUNTER: Последняя ночь",
+  "description": "Сюжетное хоррор-выживание: убежище, незнакомец и охота.",
+  "authors": ["TheHunterTeam"],
+  "contact": {"sources": "https://github.com/matveizolotov11-spec/DualMinecraft"},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {"main": ["ru.thehunter.TheHunterMod"]},
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
